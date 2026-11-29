@@ -65,7 +65,7 @@ describe("built dist/cli.js E2E", () => {
 
   it("runs --demo --markdown and writes standalone --html report", async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "commitbench-cli-html-"));
-    cleanups.push(() => fs.rmSync(tmp, { recursive: true, force: true }));
+    cleanups.push(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
     const htmlPath = path.join(tmp, "report.html");
 
     const md = await runBuiltCli(["--demo", "--markdown", "--html", htmlPath]);

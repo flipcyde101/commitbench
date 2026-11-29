@@ -4,6 +4,9 @@ All notable changes to commitbench are recorded here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Fixed
+- Test cleanup retries temporary-folder removal. On Windows a just-killed process can hold its working folder for a moment, which made the timeout test fail with EPERM about 1 run in 6 under load.
+
 ### Changed
 - README leads with the problem and a 30-second quick start with recorded output, and adds install options.
 
