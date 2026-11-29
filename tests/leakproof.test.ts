@@ -110,7 +110,7 @@ describe("leak-proof sandbox", () => {
 
   it("terminates timed-out command trees cleanly without hanging", async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "commitbench-timeout-"));
-    cleanups.push(() => fs.rmSync(tmp, { recursive: true, force: true }));
+    cleanups.push(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
     const nodeCmd = `"${process.execPath}" -e "setInterval(() => {}, 1000)"`;
     const start = Date.now();
@@ -127,7 +127,7 @@ describe("leak-proof sandbox", () => {
 
   it("rejects tar archive path traversal entries", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "commitbench-tar-"));
-    cleanups.push(() => fs.rmSync(tmp, { recursive: true, force: true }));
+    cleanups.push(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
     // Build a minimal 512-byte ustar header with "../escape.txt".
     const header = Buffer.alloc(1536, 0);

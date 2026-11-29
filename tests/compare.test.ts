@@ -38,7 +38,7 @@ describe("pre-flight validation and A/B comparison runner", () => {
 
   it("rejects a task whose hidden test already passes on baseSha", async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "commitbench-nonrepro-"));
-    cleanups.push(() => fs.rmSync(tmp, { recursive: true, force: true }));
+    cleanups.push(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
     const git = (args: string[]): string =>
       execFileSync("git", args, { cwd: tmp, encoding: "utf8" });
