@@ -4,17 +4,71 @@ Turn your own git history into a leak-proof benchmark for coding agents, models,
 
 Zero runtime dependencies. Zero native addons. Pure Node.js `>=24` (`node:sqlite` WAL run store + `git archive` isolated sandboxes).
 
-## 15-second demo
+## The problem
+
+Public coding benchmarks tell you how a model performs on popular open-source Python repos. They do not tell you whether a new model, harness flag, or `AGENTS.md` edit actually improves accuracy on **your** codebase, conventions, and real bug fixes.
+
+`commitbench` mines recent bug-fix commits from your repository, strips commit SHAs and file spoilers from the prompt, proves each task is reproducible (`baseSha + hidden testPatch` fails, `fixSha` passes), runs two agent variants A vs B in verified leak-proof sandboxes, and grades them with hidden tests (`fail_to_pass` + `pass_to_pass`).
+
+## 15-second demo video
 
 [![Commitbench compares two agent variants across three fixture tasks](./docs/media/commitbench-poster.png)](./docs/media/commitbench-demo.mp4)
 
 [Open the demo video (MP4)](./docs/media/commitbench-demo.mp4)
 
-## Why commitbench?
+## 30-second quick start
 
-Public coding benchmarks tell you how a model performs on popular open-source Python repos. They do not tell you whether a new model, harness flag, or `AGENTS.md` edit actually improves accuracy on **your** codebase, conventions, and real bug fixes.
+Needs Node 24 or newer and git. No API keys and no config.
 
-`commitbench` mines recent bug-fix commits from your repository, strips commit SHAs and file spoilers from the prompt, proves each task is reproducible (`baseSha + hidden testPatch` fails, `fixSha` passes), runs two agent variants A vs B in verified leak-proof sandboxes, and grades them with hidden tests (`fail_to_pass` + `pass_to_pass`).
+```bash
+npx commitbench --demo
+```
+
+The demo creates a temporary repo with three bug-fix commits, checks that each bug really reproduces, runs two **simulated** agent variants in leak-proof sandboxes, and grades them with the hidden tests. Real output from the v0.1.0 build (Windows 11, Node 24.19; the run ID and timings change per run, and the test command line shows the path to your own `node`):
+
+```text
+==============================================================================
+  commitbench A/B Scorecard
+==============================================================================
+  Run ID:          run-2026-11-29T02-44-44-469Z-af0d7c
+  Tasks:           3/3 validated
+  Test Command:    "<path to node>" --test
+  Leak Check:      0 git-leak violations
+------------------------------------------------------------------------------
+Variant                            Passed   Pass Rate     F2P     P2P    Avg Time
+------------------------------------------------------------------------------
+[A] Baseline prompt                   1/3       33.3%     1/3     3/3       1.66s
+[B] Improved AGENTS.md                3/3      100.0%     3/3     3/3       655ms
+------------------------------------------------------------------------------
+  Delta (B vs A):  +2 tasks (+66.7%) | Winner: Variant B (Improved AGENTS.md)
+==============================================================================
+  Per-Task Breakdown:
+  Task ID          Variant A  Variant B  Subject
+  --------------------------------------------------------------------------
+  task-39723733    PASS       PASS       fix: normalize unicode diacritics and
+  task-52cfe5c0    FAIL       PASS       fix: accept case-insensitive bearer he
+  task-ed108052    FAIL       PASS       fix: clamp discount percentages above
+==============================================================================
+```
+
+The two variants in the demo are scripted stand-ins, not real models, so the scores show how the scorecard works rather than how any agent performs. The validation, sandboxing, leak check and grading are the real code paths.
+
+Other report formats:
+
+```bash
+npx commitbench --demo --markdown
+npx commitbench --demo --json
+npx commitbench --demo --html ./work/report.html
+```
+
+## Install
+
+| How | Command |
+|---|---|
+| Run without installing | `npx commitbench --demo` |
+| Add to a project | `npm install --save-dev commitbench` |
+| Install globally | `npm install -g commitbench` |
+| From source | `git clone https://github.com/flipcyde101/commitbench && cd commitbench && npm ci && npm run build && node dist/cli.js --help` |
 
 ## Architecture
 
@@ -31,22 +85,6 @@ flowchart LR
   Runner --> Grade["Hidden Grader<br/>reset tests -> pass_to_pass<br/>apply testPatch -> fail_to_pass"]
   Grade --> Store["node:sqlite WAL Store"]
   Store --> Reports["Terminal / Markdown / HTML"]
-```
-
-## Quick Start
-
-Run the built-in self-contained demo (3 realistic bug-fix commits, real pre-flight validation, real leak-proof checks, and A vs B grading in seconds):
-
-```bash
-npx commitbench --demo
-```
-
-Or inspect structured output:
-
-```bash
-npx commitbench --demo --markdown
-npx commitbench --demo --json
-npx commitbench --demo --html ./work/report.html
 ```
 
 ## CLI Usage
@@ -161,6 +199,10 @@ npm run typecheck
 npm test
 npm pack --dry-run
 ```
+
+## Changelog
+
+See [CHANGELOG.md](./CHANGELOG.md).
 
 ## License
 
