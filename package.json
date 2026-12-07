@@ -7,7 +7,7 @@
   "author": "flipcyde101",
   "repository": {
     "type": "git",
-    "url": "https://github.com/flipcyde101/commitbench.git"
+    "url": "git+https://github.com/flipcyde101/commitbench.git"
   },
   "homepage": "https://github.com/flipcyde101/commitbench#readme",
   "bugs": {
@@ -27,7 +27,7 @@
     "node": ">=24.0.0"
   },
   "bin": {
-    "commitbench": "./dist/cli.js"
+    "commitbench": "dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
